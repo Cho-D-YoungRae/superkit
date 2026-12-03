@@ -6,7 +6,7 @@
     "url": "https://github.com/Cho-D-YoungRae"
   },
   "metadata": {
-    "description": "Cho-D-YoungRae의 에이전트 플러그인 모음 — 도메인 정의, 용어사전, 인프라 하네스, 릴리스 툴킷, LLM 위키, 클린 코드, pstack"
+    "description": "Cho-D-YoungRae의 에이전트 플러그인 모음 — 도메인 정의, 용어사전, 릴리스 툴킷, LLM 위키, 클린 코드"
   },
   "plugins": [
     {
@@ -34,20 +34,6 @@
         "glossary",
         "terminology",
         "naming",
-        "korean"
-      ],
-      "category": "workflow"
-    },
-    {
-      "name": "infra",
-      "source": "./plugins/infra",
-      "description": "인프라 하네스(인벤토리·변경기록·직접 제어)를 구성하고 운영한다",
-      "keywords": [
-        "infrastructure",
-        "inventory",
-        "runbook",
-        "secrets",
-        "kubernetes",
         "korean"
       ],
       "category": "workflow"
@@ -92,21 +78,6 @@
         "code-smells",
         "java",
         "korean"
-      ],
-      "category": "workflow"
-    },
-    {
-      "name": "pstack",
-      "source": "./plugins/pstack",
-      "description": "poteto(Lauren Tan)의 pstack — 깊게 파고 적게 쓰는 엄격한 에이전트 워크플로(poteto-mode·원칙·검증·병렬 위임)를 Claude Code·Codex에서 쓴다",
-      "keywords": [
-        "pstack",
-        "poteto-mode",
-        "workflow",
-        "principles",
-        "subagents",
-        "verification",
-        "unslop"
       ],
       "category": "workflow"
     }

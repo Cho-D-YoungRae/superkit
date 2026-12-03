@@ -6,7 +6,6 @@
 
 - [ ] superdomain
 - [ ] superglossary
-- [ ] infra
 - [ ] superrelease
 - [ ] llm-wiki
 - [ ] 저장소 공통(마켓플레이스·CI·문서)
