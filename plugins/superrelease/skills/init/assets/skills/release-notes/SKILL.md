@@ -12,7 +12,7 @@ description: {{project.name}} 프로젝트의 릴리스 노트 초안을 작성�
 1. 범위 산출: 마지막 릴리스 anchor..HEAD (release 스킬 2단계와 동일한 방식).
 2. 소스 수집:
    - {{#if repo.mergePolicy == "squash"}}squash 레포: **PR 메타데이터가 1차 소스** — 커밋 제목의 `(#N)`으로 PR 번호를 얻고 `gh pr view <N> --json title,body,labels,closingIssuesReferences`로 읽어라. 커밋 메시지는 보조.{{else}}커밋 메시지(Conventional Commits)가 1차 소스, PR 메타데이터는 보조.{{/if}}
-   - diff는 변경 의도가 모호할 때만 확인하라 (토큰 비용 유의).
+   - 커밋·PR로 변경 의도가 드러나지 않는 항목만 해당 파일의 diff로 확인하라.
 3. 분류: Breaking(라벨, 타입 뒤 `!`, BREAKING CHANGE 푸터) / 기능 / 수정 / 기타. chore·릴리스 커밋 자체는 제외.
 4. 작성: `.superrelease/templates/{{scope.notes.template}}` 구조를 따르라.
    - 언어 {{scope.notes.language}}, 독자 {{scope.notes.audience}}, 어조 {{scope.notes.tone}} (모두 config 값 — 변경은 config에서).

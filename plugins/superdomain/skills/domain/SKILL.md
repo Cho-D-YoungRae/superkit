@@ -15,7 +15,7 @@ DOMAIN.md 형식과 경계·분류 판단 기준은 `${CLAUDE_SKILL_DIR}/domain-
 
 ## 체크리스트
 
-작업 기준은 git 루트다(`git rev-parse --show-toplevel`). 아래 단계마다 할 일을 만들고 순서대로 끝낸다.
+작업 기준은 git 루트다(`git rev-parse --show-toplevel`). 아래 순서로 진행한다(뒤 단계가 앞 단계의 결과를 쓴다).
 
 1. **맥락 파악**: 지침 파일(AGENTS.md·CLAUDE.md), README, 모듈·패키지 구조, 최근 커밋을 읽는다. 외부 시스템과 주고받는 코드(외부 API 클라이언트·SDK·웹훅 수신)를 여기서 찾아 둔다. `docs/superdomain/DOMAIN.md`가 있으면 그 파일도 읽고 아래 "수정 모드"로 간다. 코드가 없으면 제품이 무엇을 하는지부터 묻는다.
 2. **기준 읽기**: `${CLAUDE_SKILL_DIR}/domain-guide.md`를 읽는다.
@@ -28,7 +28,7 @@ DOMAIN.md 형식과 경계·분류 판단 기준은 `${CLAUDE_SKILL_DIR}/domain-
 7. **사용자 검토**: 파일을 검토해 달라고 요청하고, 고칠 곳이 있으면 반영한다. 여기서 도메인·관계·`외부`가 바뀌거나 섹션을 다시 쓰면 6단계를 한 번 더 한다.
 8. **후속 제안**
    - 도메인 분리·병합이나 경계 변경처럼 비싸거나 중요한 결정이 있었으면 `/superdomain:adr`로 기록하자고 제안한다. 4단계에서 중심 도메인을 고른 이유도 여기에 든다.
-   - 아래 포인터 줄 중 대상 지침 파일에 없는 줄을 추가할지 묻고, 동의하면 추가한다. 두 포인터 줄 가운데 옛 줄이 있으면 새 줄로 바꿀지 묻는다. 대상 지침 파일은 프로젝트 루트의 AGENTS.md다. 루트에 CLAUDE.md나 `.claude/CLAUDE.md`가 있으면 그 파일이다(그때 Claude Code는 AGENTS.md를 읽지 않는다). Codex는 CLAUDE.md를 자동으로 읽지 않으므로, Codex에서 그 파일에 줄을 썼으면 다음 세션에서 그 파일을 읽으라고 안내한다. 대상 파일이 없으면 만들지 않고 줄을 제안만 한다. `@import`는 쓰지 않는다(매 세션 파일 전체를 불러온다). 포인터 줄은 Claude Code와 Codex가 같은 줄을 읽으므로 호출 표기 대신 스킬 이름을 쓴다.
+   - 아래 포인터 줄 중 대상 지침 파일에 없는 줄을 추가할지 묻고, 동의하면 추가한다. 두 포인터 줄 가운데 옛 줄이 있으면 새 줄로 바꿀지 묻는다. 대상 지침 파일은 프로젝트 루트의 AGENTS.md다. 루트에 `CLAUDE.md`·`.claude/CLAUDE.md`·`CLAUDE.local.md` 중 하나라도 있으면 그 파일이다(그때 Claude Code는 AGENTS.md를 읽지 않는다). Codex는 CLAUDE.md를 자동으로 읽지 않으므로, Codex에서 그 파일에 줄을 썼으면 다음 세션에서 그 파일을 읽으라고 안내한다. 대상 파일이 없으면 만들지 않고 줄을 제안만 한다. `@import`는 쓰지 않는다(매 세션 파일 전체를 불러온다). 포인터 줄은 Claude Code와 Codex가 같은 줄을 읽으므로 호출 표기 대신 스킬 이름을 쓴다.
 
      ```
      - 도메인 정의: docs/superdomain/DOMAIN.md (도메인의 역할·관계를 바꾸는 작업 전에 읽는다. 고칠 때는 superdomain의 domain 스킬로 고친다)

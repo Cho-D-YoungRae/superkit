@@ -36,7 +36,7 @@ status 모드: "릴리스 준비됐는지", "다음 버전 뭐가 될까" 류 �
 
 ## 3. bump 제안
 
-- config `scopes[].bump.sources` 순서로 분석하라. 모호하면 fallback(diff)으로 검증하되 토큰 비용에 유의.
+- config `scopes[].bump.sources` 순서로 분석하라. 모호하면 fallback(diff)으로 검증하라 — 변경 파일 목록을 먼저 보고, 의도가 드러나지 않는 파일만 diff를 연다.
 - 매핑: feat → minor, fix → patch, BREAKING CHANGE 푸터 또는 타입 뒤 `!` → major.
 - **0.x 버전에서는** breaking → minor, feat → patch 관례를 적용하고 그 사실을 함께 표기하라.
 - 제시 형식: "**minor 제안** — 근거: feat 커밋 2건(제목 나열)" → 확인 또는 수동 지정.

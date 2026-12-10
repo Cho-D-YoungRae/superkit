@@ -82,7 +82,7 @@ sequenceDiagram
 상태가 전부 파일시스템에 있다(마크다운·YAML·캐시). 조회·수정에 프로토콜이 필요 없고, 규약(`AGENTS.md`)은 에이전트 컨텍스트로 직접 로드된다. MCP를 두면 상주 프로세스·설치 의존이 생겨 위키의 "어디서든 동작" 속성이 깨진다.
 
 **ADR-2. AGENTS.md를 canonical 스키마로 둔다 (CLAUDE.md는 이미 있을 때만 포인터).**
-Codex·Cursor 등은 `AGENTS.md` 표준을 읽지만 임포트 문법이 없다. Claude Code는 v2.1.277부터 `CLAUDE.md`가 없으면 `AGENTS.md`를 직접 읽는다. 따라서 내용은 AGENTS.md 한 곳에 두고, init은 새 위키에 `CLAUDE.md`를 만들지 않는다. 위키 폴더에 `CLAUDE.md`(또는 `.claude/CLAUDE.md`)가 원래 있으면 Claude Code가 그쪽만 읽으므로, 그 파일에 `@AGENTS.md` 임포트를 덧붙인다 — 내용은 여전히 AGENTS.md 한 곳이라 두 파일의 드리프트가 생기지 않는다. 심볼릭링크는 배제 — Windows git 기본 설정(`core.symlinks=false`)에서 링크가 경로 문자열이 적힌 일반 파일로 체크아웃되어 이식성이 깨진다.
+Codex·Cursor 등은 `AGENTS.md` 표준을 읽지만 임포트 문법이 없다. Claude Code는 v2.1.277부터 `CLAUDE.md`가 없으면 `AGENTS.md`를 직접 읽는다. 따라서 내용은 AGENTS.md 한 곳에 두고, init은 새 위키에 `CLAUDE.md`를 만들지 않는다. 위키 폴더에 `CLAUDE.md`(또는 `.claude/CLAUDE.md`·`CLAUDE.local.md`)가 원래 있으면 Claude Code가 그쪽만 읽으므로, 그 파일에 `@AGENTS.md` 임포트를 덧붙인다 — 내용은 여전히 AGENTS.md 한 곳이라 두 파일의 드리프트가 생기지 않는다. 심볼릭링크는 배제 — Windows git 기본 설정(`core.symlinks=false`)에서 링크가 경로 문자열이 적힌 일반 파일로 체크아웃되어 이식성이 깨진다.
 (0.3.0 전에는 Claude Code가 `CLAUDE.md`만 자동 로드해 init이 항상 포인터 `CLAUDE.md`를 만들었다. 그렇게 만든 기존 위키의 포인터는 그대로 둬도 된다 — Claude Code는 임포트된 `AGENTS.md`를 두 번 읽지 않는다.)
 
 **ADR-3. 장문 PDF는 청킹한다.**

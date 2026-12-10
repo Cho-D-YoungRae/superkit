@@ -3,6 +3,16 @@
 이 플러그인의 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따른다. 1.0.0 전에는
 마이너 버전이 호환되지 않는 변경을 담을 수 있다.
 
+## 0.10.1 — 2026-12-10
+
+### Fixed
+
+- domain·adr 스킬이 포인터 줄을 쓸 지침 파일을 고를 때 `CLAUDE.local.md`도 본다. 루트에 `CLAUDE.md`·`.claude/CLAUDE.md`·`CLAUDE.local.md` 중 하나라도 있으면 Claude Code가 `AGENTS.md`를 읽지 않으므로 그 파일에 쓴다. 전에는 `CLAUDE.local.md`만 있는 프로젝트에서 포인터 줄을 Claude Code가 읽지 않는 `AGENTS.md`에 썼다(superglossary와 같은 기준).
+
+### Changed
+
+- domain 스킬이 체크리스트 단계마다 할 일을 만들라고 하지 않는다. 순서대로 진행한다는 지시만 남겼다.
+
 ## 0.10.0 — 2026-11-17
 
 Claude Code와 Codex가 같은 플러그인 폴더를 쓴다. 따로 두던 Codex 전환본(`plugins/superdomain-codex`)을 이 폴더로 합쳤다.

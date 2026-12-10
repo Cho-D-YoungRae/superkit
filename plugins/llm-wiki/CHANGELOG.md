@@ -3,6 +3,14 @@
 이 플러그인의 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따른다. 1.0.0 전에는
 마이너 버전이 호환되지 않는 변경을 담을 수 있다.
 
+## 0.4.1 — 2026-12-10
+
+### Fixed
+
+- wiki-init이 기존 `CLAUDE.local.md`도 `CLAUDE.md`처럼 다룬다. 대상 폴더에 `CLAUDE.md`·`.claude/CLAUDE.md`·`CLAUDE.local.md` 중 하나라도 있으면 Claude Code가 `AGENTS.md`를 직접 읽지 않으므로, `@AGENTS.md` 줄이 없을 때 그 파일 끝에 `CLAUDE.md.tmpl` 내용을 덧붙인다(여럿이면 `CLAUDE.md` → `.claude/CLAUDE.md` → `CLAUDE.local.md` 순으로 먼저 있는 하나). 전에는 `CLAUDE.local.md`만 있는 폴더에서 위키 규약이 로드되지 않았다.
+
+위키 스키마는 그대로다(schema_version 2). 기존 위키는 업그레이드할 것이 없다.
+
 ## 0.4.0 — 2026-11-17
 
 ### Added
