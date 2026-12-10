@@ -13,7 +13,7 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     defaults:
       run:
         working-directory: plugins/superrelease
@@ -21,7 +21,12 @@ jobs:
       fail-fast: false
       matrix:
         # 생성 스크립트가 지원하는 최소 버전과 최신 버전을 함께 검증한다.
-        python-version: ["3.9", "3.13"]
+        # Ubuntu 26.04 러너(ubuntu-latest)에는 setup-python의 3.9 빌드가 없어 3.9만 24.04에 둔다.
+        include:
+          - python-version: "3.9"
+            os: ubuntu-24.04
+          - python-version: "3.13"
+            os: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
