@@ -135,7 +135,7 @@ description: 프로젝트의 버전·릴리스 관리를 초기화하거나 재�
 
 1. 기존 config를 결정 테이블로 요약해 보여준다.
 2. Phase 1을 다시 수행하고 config와의 불일치(새 버전 위치 후보, 태그 패턴 변화, protected 변화, 새 워크플로 등)를 나열한다.
-3. **바뀐 부분만** 질문한다. 불일치·변경 요청이 없으면 질문 0개로 Phase 3로 — "config를 손으로 고친 뒤 재init"이 공식 커스터마이징 경로다(필드·허용값·validate 규칙 요약은 README의 config.json 편집 절(영문판 "Editing config.json") 참고).
+3. **바뀐 부분만** 질문한다. 불일치·변경 요청이 없으면 질문 0개로 Phase 3로 — "config를 손으로 고친 뒤 재init"이 공식 커스터마이징 경로다(필드·허용값·validate 규칙 요약은 README_KO.md의 「config.json 수정」 절, 영문 README.md의 "Editing config.json" 절 참고).
 4. `superrelease.pluginVersion`이 현재 플러그인 version보다 낮으면 마이그레이션: 바뀐 스키마 항목을 안내하고 pluginVersion을 갱신한다.
 5. Phase 3를 수행한다. preserve(마커가 제거된 템플릿 = 손편집)는 보존했음을 보고한다.
 
@@ -149,5 +149,5 @@ description: 프로젝트의 버전·릴리스 관리를 초기화하거나 재�
 - pre-release: none/mutable/counter(-rc.N) 지원 / moving major tag 지원(force-push 경고 수반)
 - 모노레포 이중 체계(루트 CalVer train + 패키지 SemVer)·release-train: 지원하지 않는다 — config에 `train` 객체가 있으면 render가 거부한다. independent로 패키지를 개별 릴리스하고, 검증된 조합 공표가 필요하면 릴리스 노트·문서에 조합 표를 남기는 운용을 안내하라
 - 커밋 경로: direct-push | release-pr(보호 브랜치 — PR 생성 후 중단, 머지 후 태그 재개) 지원 — trunk×release-pr는 태그 필수(tagless는 direct-push 또는 gitflow에서만)
-- 노트 목적지: changelog/release-file/github-release/fragment 지원 — fragment는 sink 동반 필수(render가 검증) / tag-message(annotated 태그 메시지에 노트 전문)는 지원하지 않는다 — 태그 메시지에는 한 줄 요약만 남는다 / bundle 라운드 노트(independent 모노레포 — CalVer 파일명 라벨, top-level bundle 객체): 지원
+- 노트 목적지: changelog/release-file/github-release/fragment/package-changelog 지원 — fragment는 sink 동반 필수(render가 검증), package-changelog는 independent 모노레포 전용(render가 검증) / tag-message(annotated 태그 메시지에 노트 전문)는 지원하지 않는다 — 태그 메시지에는 한 줄 요약만 남는다 / bundle 라운드 노트(independent 모노레포 — CalVer 파일명 라벨, top-level bundle 객체): 지원
 - hotfix 스킬: semver 지원 — 단일 스킬 레포 + gitflow independent 모노레포(scope 지정 patch); 비-gitflow independent 모노레포의 maintenanceLines 유지보수 라인은 지원하지 않는다 / CHANGELOG backfill: 단일 scope·independent 모노레포 지원(모노레포는 scope별 `<scope>@<version>` 순회, 전 scope tagless면 render 거부)
