@@ -40,7 +40,7 @@ argument-hint: "[대상 디렉토리]"
 
 | 이미 있는 파일 | 처리 |
 |------|------|
-| `CLAUDE.md` 또는 `.claude/CLAUDE.md` | 내용을 보존한다. 이 파일이 있으면 Claude Code가 `AGENTS.md`를 직접 읽지 않으므로, `@AGENTS.md` 줄이 없으면 그 파일(둘 다 있으면 루트 `CLAUDE.md`) 끝에 빈 줄 하나를 두고 `CLAUDE.md.tmpl` 내용을 덧붙인다 |
+| `CLAUDE.md` · `.claude/CLAUDE.md` · `CLAUDE.local.md` | 내용을 보존한다. 이 중 하나라도 있으면 Claude Code가 `AGENTS.md`를 직접 읽지 않으므로, `@AGENTS.md` 줄이 없으면 그 파일(여럿이면 `CLAUDE.md` → `.claude/CLAUDE.md` → `CLAUDE.local.md` 순으로 먼저 있는 하나) 끝에 빈 줄 하나를 두고 `CLAUDE.md.tmpl` 내용을 덧붙인다 |
 | `AGENTS.md` (llm-wiki managed 마커 없음) | 렌더링한 템플릿의 "사용자 확장 영역" 아래로 기존 내용을 그대로 옮긴다. 쓰기 전에 결과 구조를 보여주고 승인받는다 |
 | `AGENTS.md` (managed 마커 있음) | config 없이 마커만 있는 비정상 상태다 — 상황을 보고하고 중단한다 |
 | `purpose.md` · `wiki/index.md` · `wiki/overview.md` | 그대로 둔다 |
