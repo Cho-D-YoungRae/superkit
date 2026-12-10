@@ -82,6 +82,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   M9는 빌드 번호가 섞인 pubspec을 등록 불가로 안내만 했지만, 이제 마케팅
   부분만 캡처하는 패턴을 제안한다. `version.py set`은 캡처 그룹만 치환하므로
   `+N`은 보존된다.
+- **생성 release·release-notes 스킬의 diff 확인 지시를 구체화** — "토큰 비용
+  유의"라는 막연한 주의를 빼고, 커밋·PR로 변경 의도가 드러나지 않는 파일만 diff로
+  확인하라고 적었다(release는 변경 파일 목록을 먼저 본다). 비용 주의 문구가 노트·bump
+  근거에 필요한 확인까지 건너뛰게 할 수 있었다. 기존 툴킷은 재init하면 반영된다.
 
 ### Fixed
 
@@ -104,6 +108,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   fixed 전략의 dependents 무시 명시, Go `/vN` 안내, PEP 440 안내 트리거 보강,
   mergePolicy unknown 지침, preflight 결번 안내, scan 오탐 3건(비-project 테이블
   의존성·charts 중복·주석 versionName) 등 커버리지 리뷰 B-19 잔여를 소진했다.
+- **init 지원 범위 목록에 `package-changelog` 목적지를 넣었다** — "지원 범위와
+  제약" 절의 노트 목적지가 4종만 적혀 있어, 목록 밖 선택지를 막으라는 규칙 때문에
+  init이 independent 모노레포의 `package-changelog`를 지원하지 않는다고 표시할 수
+  있었다.
+- **재init이 가리키는 README 절 이름을 바로잡았다** — 없는 "config.json 편집" 절
+  대신 `README_KO.md`의 「config.json 수정」과 `README.md`의 "Editing config.json"을
+  가리킨다.
 
 ## [0.4.1] - 2026-08-11
 
