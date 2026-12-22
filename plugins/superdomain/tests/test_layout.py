@@ -111,16 +111,19 @@ class DecisionRecords(unittest.TestCase):
         self.assertEqual(len(found), 1, "결정 기록 줄에 결정 제목을 훑는 명령이 하나 있어야 한다")
         return found[0]
 
-    def scan(self, records):
+    def run_in_project(self, command, records):
         with tempfile.TemporaryDirectory() as root:
             folder = Path(root, "docs/superdomain/adr")
             folder.mkdir(parents=True)
             for name, body in records.items():
                 (folder / name).write_text(body, encoding="utf-8")
-            done = subprocess.run(shlex.split(self.command()), cwd=root, capture_output=True, encoding="utf-8")
+            done = subprocess.run(shlex.split(command), cwd=root, capture_output=True, encoding="utf-8")
         self.assertEqual(done.stderr, "")
         rows = [line.split(":", 2) for line in done.stdout.splitlines()]
-        return sorted(f"{Path(path).name}:{heading}" for path, _, heading in rows)
+        return sorted(f"{Path(path).name}:{matched}" for path, _, matched in rows)
+
+    def scan(self, records):
+        return self.run_in_project(self.command(), records)
 
     def test_scan_command_lists_every_decision(self):
         self.assertEqual(self.scan({"a.md": self.NEW, "b.md": self.OLD}), [
@@ -136,6 +139,16 @@ class DecisionRecords(unittest.TestCase):
     def test_lookup_section_uses_the_same_command(self):
         lookup = text(ADR_SKILL).split("## 5. 찾아 읽기")[1].split("\n## ")[0]
         self.assertIn(f"`{self.command()}`", lookup)
+
+    def test_leftover_command_finds_only_unconfirmed_decisions(self):
+        # 부른 쪽도, 혼자 일하는 에이전트도 읽는 1절에 있어야 한다
+        modes = text(ADR_SKILL).split("## 1. 모드")[1].split("\n## ")[0]
+        found = re.findall(r"`(grep [^`]+)`", modes)
+        self.assertEqual(len(found), 1, "남은 확인 전 결정을 찾는 명령이 1절에 하나 있어야 한다")
+        self.assertEqual(self.run_in_project(found[0], {
+            "a.md": "## 1. 가\n- 정한 사람: 에이전트(확인 전)\n",
+            "b.md": "## 1. 나\n- 정한 사람: 에이전트(승인받음)\n\n## 2. 다\n- 정한 사람: 사용자\n",
+        }), ["a.md:- 정한 사람: 에이전트(확인 전)"])
 
     def test_template_and_skill_share_the_decider_values(self):
         template = text(ADR_TEMPLATE)

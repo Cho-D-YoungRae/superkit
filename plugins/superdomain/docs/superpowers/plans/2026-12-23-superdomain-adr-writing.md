@@ -337,7 +337,7 @@ git commit -m "docs(superdomain): ADR 확인 방식의 문구 시험 결과를 �
 claude plugin validate .
 python3 -c "import json;print(json.load(open('plugins/superdomain/.claude-plugin/plugin.json'))['version'])"
 git diff origin/main --stat
-git diff origin/main -- plugins/superdomain/skills plugins/superdomain/README.md plugins/superdomain/CHANGELOG.md | grep '^+' | grep -in "superpowers\|imstargg\|noguesstoday"
+git diff origin/main -- plugins/superdomain/skills plugins/superdomain/README.md plugins/superdomain/CHANGELOG.md | grep '^+' | grep -in "superpowers\|<실제 프로젝트 이름>"
 ```
 
 Expected: `Ran 14 tests`와 `OK`, `Validation passed`, `0.11.0`. `--stat`에는 `plugins/superdomain/` 아래의 파일 아홉 개(스펙, 계획, 스킬 문서 셋, 시험, README, CHANGELOG, plugin.json)만 있다. 마지막 `grep`은 아무것도 내지 않는다.
