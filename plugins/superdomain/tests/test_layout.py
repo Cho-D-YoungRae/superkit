@@ -3,6 +3,9 @@
 플러그인 디렉터리에서: python3 -m unittest discover -s tests -q
 """
 import re
+import shlex
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -16,6 +19,9 @@ RUNTIME_NOTE = "**런타임 메모**"
 CLAUDE_PLACEHOLDER = re.compile(r"\$\{CLAUDE_[A-Z_]+\}|\$ARGUMENTS")
 # Claude Code가 본문에서 치환하는 표기 — 런타임 메모 자체에 있으면 Claude에서 뜻이 망가진다
 SUBSTITUTABLE = re.compile(r"\$[\w{]")
+ADR_SKILL = PLUGIN / "skills" / "adr" / "SKILL.md"
+ADR_TEMPLATE = PLUGIN / "skills" / "adr" / "adr-template.md"
+DECIDERS = {"사용자", "에이전트(승인받음)", "에이전트(확인 전)"}
 POINTER = re.compile(r"^\s*- (도메인 정의|결정 기록): docs/superdomain/.*$", re.M)
 
 
@@ -93,6 +99,52 @@ class ProjectOutput(unittest.TestCase):
         self.assertEqual(lines["adr"], [lines["domain"][1]], "결정 기록 줄이 domain과 adr에서 다르다")
         for line in lines["domain"]:
             self.assertNotIn("/superdomain:", line)
+
+
+class DecisionRecords(unittest.TestCase):
+    NEW = "# 취소는 배송 전까지만 받는다\n\n- 날짜: 2026-03-11\n\n## 1. 배송이 시작되면 취소하지 않는다\n- 이유: 가\n\n## 10. 환불은 payment가 실행한다\n- 이유: 나\n"
+    OLD = "# 결제는 재시도하지 않는다\n\n- 상태: 채택\n\n## 배경\n글\n\n## 결정\n1. 하나\n"
+
+    def command(self):
+        line = next(m.group(0) for m in POINTER.finditer(text(ADR_SKILL)) if m.group(1) == "결정 기록")
+        found = re.findall(r"`(grep [^`]+)`", line)
+        self.assertEqual(len(found), 1, "결정 기록 줄에 결정 제목을 훑는 명령이 하나 있어야 한다")
+        return found[0]
+
+    def scan(self, records):
+        with tempfile.TemporaryDirectory() as root:
+            folder = Path(root, "docs/superdomain/adr")
+            folder.mkdir(parents=True)
+            for name, body in records.items():
+                (folder / name).write_text(body, encoding="utf-8")
+            done = subprocess.run(shlex.split(self.command()), cwd=root, capture_output=True, encoding="utf-8")
+        self.assertEqual(done.stderr, "")
+        rows = [line.split(":", 2) for line in done.stdout.splitlines()]
+        return sorted(f"{Path(path).name}:{heading}" for path, _, heading in rows)
+
+    def test_scan_command_lists_every_decision(self):
+        self.assertEqual(self.scan({"a.md": self.NEW, "b.md": self.OLD}), [
+            "a.md:# 취소는 배송 전까지만 받는다",
+            "a.md:## 1. 배송이 시작되면 취소하지 않는다",
+            "a.md:## 10. 환불은 payment가 실행한다",
+            "b.md:# 결제는 재시도하지 않는다",
+        ])
+
+    def test_scan_command_names_the_file_when_there_is_one_record(self):
+        self.assertEqual(self.scan({"b.md": self.OLD}), ["b.md:# 결제는 재시도하지 않는다"])
+
+    def test_lookup_section_uses_the_same_command(self):
+        lookup = text(ADR_SKILL).split("## 5. 찾아 읽기")[1].split("\n## ")[0]
+        self.assertIn(f"`{self.command()}`", lookup)
+
+    def test_template_and_skill_share_the_decider_values(self):
+        template = text(ADR_TEMPLATE)
+        for value in DECIDERS:
+            self.assertIn(f"`{value}`", template)
+        used = set(re.findall(r"(?m)^- 정한 사람: ([^<\n]+)$", template))
+        self.assertTrue(used, "템플릿의 예시에 정한 사람 줄이 없다")
+        self.assertLessEqual(used, DECIDERS)
+        self.assertIn("`에이전트(확인 전)`", text(ADR_SKILL))
 
 
 class Package(unittest.TestCase):
