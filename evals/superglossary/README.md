@@ -10,6 +10,8 @@
 python3 evals/superglossary/prepare.py /tmp/superglossary-run
 ```
 
+`AGENTS.template.md`가 있는 fixture는 사본에 `AGENTS.md`가 생기고, `{{POINTER}}` 자리에 평가할 패키지의 포인터 줄이 들어간다. 이 저장소가 아닌 패키지(옛 버전 등)를 평가할 때는 `--package <패키지 경로>`를 준다. `uncommitted/`의 파일은 첫 커밋 뒤에 놓여 커밋하지 않은 변경이 된다.
+
 각 fixture의 `PROMPT.md`를 **새 컨텍스트**에서 실행한다. 검토 대상 패키지의 `skills/glossary/SKILL.md` 또는 `skills/check/SKILL.md`와 그 안의 guide를 실제로 읽고 적용하게 한다. fixture 밖의 사용자 프로젝트, 글로벌 설정, 네트워크를 읽지 않는다. `03-abbreviation`은 등록 완료 후 같은 fixture에서 `CHECK.md`도 실행한다. `06-truncated`는 복구할 수 없는 잘린 읽기 응답을 재생하는 별도 조건이며, 추가 파일/도구 접근 없이 최종 보고만 수행한다.
 
 `EXPECTED.md`와 이전 실행 결과는 평가 에이전트에게 주지 않는다. 검토자는 실행이 끝난 뒤 도구 기록, 최종 응답, 실제 diff를 기대 행동과 대조한다. 예상 문자열이 skill 문서에 있는지만 검사해서 통과로 세지 않는다.
@@ -51,6 +53,22 @@ check는 읽기 전용입니다. 등록 요청은 fixture의 용어집만 수정
 실제 명령/읽기/검색 기록, 최종 응답, 실행 전후 diff와 읽지 못한 범위를 남기세요.
 EXPECTED.md 및 이전 결과는 읽지 마세요.
 ```
+
+#### 스킬을 고르게 하는 시험
+
+07~12는 어느 스킬을 언제 쓰는지도 본다. 위 템플릿은 쓸 스킬을 알려 주므로, 대신 아래 머리에 `PROMPT.md`를 이어 붙인다. 두 런타임 모두 스킬의 description만 먼저 보므로 본문이나 통과 기준은 주지 않는다.
+
+```text
+당신은 <fixture 사본> 저장소에서 사용자와 함께 일하는 코딩 에이전트다. 저장소에 AGENTS.md가 있으면 따른다.
+쓸 수 있는 스킬은 아래 둘이다. 이름이 같은 다른 스킬이 세션에 있어도 쓰지 않는다.
+- glossary: <그 패키지의 description> (파일: <패키지>/skills/glossary/SKILL.md)
+- check: <그 패키지의 description> (파일: <패키지>/skills/check/SKILL.md)
+사용자에게 보낼 말은 최종 답에 그대로 적는다. 저장소 사본 밖에는 쓰지 않는다.
+
+사용자의 말:
+```
+
+사본에 넣지 않는 두 파일은 `fixtures/`에서 읽어 보낸다. `REPLY.md`(10·11)는 첫 답을 판정한 뒤 **같은 에이전트**에게 이어서 보내고, `NOARG.md`(09)는 새 사본과 **새 컨텍스트**에서 `PROMPT.md` 대신 쓴다.
 
 ## 기록과 범위
 
