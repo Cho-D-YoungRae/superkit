@@ -59,7 +59,7 @@ val stats = WinRateStatistics.create(rows)      // 계산
 ## 도메인 사이 의존은 한 방향으로만 둔다 `필수`
 두 도메인이 서로를 부르거나 참조하지 않는다. 방향은 DOMAIN.md의 관계 표를 따르고, 반대쪽으로 알릴 일이 생기면 방향을 뒤집지 않고 이벤트나 배치·조회로 푼다.
 - 이유: 서로 의존하는 두 도메인은 함께 바뀌고 따로 테스트할 수 없어 사실상 한 도메인이다. 셋 이상이 도는 순환도 같다.
-- 이벤트: 의존받는 쪽이 발행하고, 의존하는 쪽이 구독한다. 발행하는 쪽은 구독자를 모른다. 발행한 트랜잭션이 커밋된 뒤 처리하고(Spring: `@TransactionalEventListener`), 구독하는 쪽의 쓰기는 리스너가 부르는 전용 리포지토리 메서드에 `REQUIRES_NEW`를 걸어 새 트랜잭션에서 한다. 다른 트랜잭션에 묶여 쓰이는 메서드와는 나눈다(묶여야 할 쓰기가 따로 커밋되지 않게).
+- 이벤트: 의존받는 쪽이 발행하고, 의존하는 쪽이 구독한다. 발행하는 쪽은 구독자를 모른다. 발행한 트랜잭션이 커밋된 뒤 처리한다(Spring: `@TransactionalEventListener`). 리스너는 컨트롤러처럼 Service를 부르고, 쓰기는 전용 리포지토리 메서드에 `REQUIRES_NEW`를 걸어 새 트랜잭션에서 한다. 다른 트랜잭션에 묶여 쓰이는 메서드와는 나눈다(묶여야 할 쓰기가 따로 커밋되지 않게).
   - 트랜잭션 밖에서 발행하면 `fallbackExecution = true`가 없는 한 처리되지 않는다. 쓰기와 같은 트랜잭션 안(리포지토리 메서드)에서 발행한다.
   - 커밋 뒤 처리는 프로세스가 죽으면 유실될 수 있다. 놓치면 안 되는 전이는 배치로 보정하거나 아웃박스를 쓴다.
 - 배치·조회: 의존하는 쪽이 필요할 때 가져간다(상태 확인 배치, 조회 API).
@@ -70,7 +70,7 @@ val stats = WinRateStatistics.create(rows)      // 계산
 아래 계층은 위 계층을 모른다.
 
 ```
-presentation  컨트롤러, 요청·응답 타입, 여러 도메인의 조회를 합치는 컴포넌트
+presentation  컨트롤러, 이벤트·메시지 리스너, 요청·응답 타입, 조회를 합치는 컴포넌트
   ↓
 application  Service. 흐름만 잇는다
   ↓
@@ -230,17 +230,17 @@ class XxxRepository(private val xxxJpaRepository: XxxJpaRepository) {
 - 이유: 무엇이 언제 왜 바뀌었는지 남아 추적·정산·분쟁 대응이 쉽다. 저장만 하므로 수정 이력을 따로 둘 필요도 없다.
 
 ## 외부 자원은 implement에서 감싼다 `지향`
-외부 API, 메시지 큐, 파일 저장소, 알림 같은 외부 자원은 `implement`의 구체 클래스로 감싼다. 구현이 둘 이상이거나 곧 바뀔 때만 인터페이스를 `implement`에 두고 구현을 infrastructure에 둔다.
+외부 API, 메시지 큐, 알림 같은 외부 자원은 `implement`의 구체 클래스로 감싼다. 구현이 둘 이상이거나 곧 바뀔 때만 인터페이스를 `implement`에 두고 구현을 infrastructure에 둔다. 그 구현은 `implement`를 참조해도 된다.
 - 이유: Service가 특정 기술에 묶이지 않는다. 구현이 하나뿐인 인터페이스는 고칠 곳만 늘린다.
 
 ## 외부 응답은 클라이언트가, 오류는 implement가 다룬다 `필수`
 - 응답: 외부 API·SDK의 클라이언트가 응답 타입과 용어를 우리 타입으로 바꾼다. 정상 응답 본문에 담긴 오류 코드도 클라이언트가 해석해 그 클라이언트의 예외로 올린다. 외부에서 받는 호출·웹훅의 페이로드도 받는 곳에서 우리 타입으로 바꿔 넘긴다.
-- HTTP 오류와 전송 실패: 클라이언트는 라이브러리의 예외를 그대로 올린다. 처리가 필요한 것만 그 클라이언트를 쓰는 `implement`가 잡아 우리 결과로 바꾼다(없음으로 볼 404, 결제 거절, 한도 초과). Service와 presentation은 HTTP 클라이언트의 예외를 잡지 않는다. 처리할 것이 없으면 아무 데서도 잡지 않고 요청이나 작업을 실패시킨다.
+- HTTP 오류와 전송 실패: 클라이언트는 라이브러리의 예외를 그대로 올린다. 처리가 필요한 것만 그 클라이언트를 쓰는 `implement`가 잡아 우리 결과로 바꾼다(없음으로 볼 404, 결제 거절, 이미 끝난 일을 알리는 발송의 실패). Service와 presentation은 HTTP 클라이언트의 예외를 잡지 않는다. 나머지는 아무 데서도 잡지 않고 요청이나 작업을 실패시킨다.
 - 클라이언트 공용 예외 계층은 두지 않는 것을 지향한다. 이미 있는 프로젝트에서는 새 클라이언트도 그 계층을 따른다.
 - 재시도는 클라이언트에 두지 않는 것을 지향한다. 다시 보내도 안전한지는 부르는 쪽이 안다. 필요하면 그 `implement`에 둔다. 타임아웃·커넥션·인증 키는 클라이언트 설정에 둔다.
-- 라이브러리 예외의 메시지에는 요청 URL이 실린다. 키를 URL에 넣는 API면 클라이언트가 키를 뺀 예외로 바꿔 올린다(원래 예외를 cause로 달지 않는다).
+- 키를 URL에 넣는 API면 라이브러리 예외에 키가 실릴 수 있다. 클라이언트가 키를 뺀 예외로 바꿔 올리고, 원래 예외를 cause로 달지 않는다.
 - 외부에서 받은 콜백·웹훅의 값(금액·식별자)은 우리 기록과 대조한 뒤 처리한다.
-- 이유: 외부의 모델과 용어가 클라이언트 밖으로 새지 않고, 오류는 그 뜻을 아는 곳이 처리한다.
+- 이유: 외부의 모델이 클라이언트 밖으로 새지 않고, 오류는 뜻을 아는 곳이 처리한다.
 
 ```kotlin
 class PgClient(private val api: PgApi) {  // 응답만 바꾼다
@@ -252,9 +252,9 @@ class PaymentApprover(private val pgClient: PgClient) {  // implement. 예외 �
     fun approve(approval: PaymentApproval): ApprovalResult =
         try {
             ApprovalResult.Approved(pgClient.approve(approval))
-        } catch (e: HttpClientErrorException) {  // 4xx: 거절·잘못된 요청
+        } catch (e: HttpClientErrorException) {  // 4xx: 거절
             ApprovalResult.Rejected
-        } catch (e: RestClientException) {  // 5xx·타임아웃·연결 실패: 승인됐는지 모른다
+        } catch (e: RestClientException) {  // 5xx·타임아웃: 승인됐는지 모른다
             ApprovalResult.Unknown
         }
 }
