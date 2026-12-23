@@ -5,8 +5,8 @@
 ## 구조
 
 - `.claude-plugin/plugin.json` — 매니페스트. `version`이 버전의 유일한 출처다. Codex도 루트 `plugin.json`이 없으면 이 파일을 읽는다.
-- `skills/glossary/` — 용어 사전 생성·추가·수정·분리. `glossary-guide.md`가 형식·등록 규칙·분리 절차의 유일한 출처다. `references/scanner-dispatch.md`는 Agent 도구가 없는 런타임(Codex 등)이 스캐너를 띄우는 실행 계약이다.
-- `skills/check/` — 현재 작업 트리 사전으로 코드와 사전 변경의 기존 코드 영향을 검토한다. 형식은 `../glossary/glossary-guide.md`를 읽는다.
+- `skills/glossary/` — 용어 사전 생성·추가·수정·정리·분리. `glossary-guide.md`가 형식·등록 규칙·분리와 정리 절차의 유일한 출처다. `references/scanner-dispatch.md`는 Agent 도구가 없는 런타임(Codex 등)이 스캐너를 띄우는 실행 계약이다.
+- `skills/check/` — 현재 작업 트리 사전으로 코드, 설계·계획 문서의 새 이름, 사전 변경의 기존 코드 영향을 검토한다. 형식은 `../glossary/glossary-guide.md`를 읽는다.
 - `skills/*/agents/openai.yaml` — Codex 스킬 목록의 표시 정보.
 - `agents/glossary-scanner.md` — brownfield 용어 스캔. glossary 스킬의 생성 단계에서만 부른다. Claude Code에서는 에이전트 정의(머리의 `model`·`tools`가 강제된다)이고, Codex에서는 서브에이전트가 읽는 역할 문서다.
 - `docs/superpowers/` — 설계 스펙과 구현 계획.
