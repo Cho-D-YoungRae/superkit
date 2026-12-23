@@ -184,6 +184,13 @@ class DomainBudget(unittest.TestCase):
                 with self.subTest(path=path.relative_to(PLUGIN), item=name):
                     self.assertIn(name, text(path))
 
+    def test_severity_depends_on_the_previous_version(self):
+        rows = dict(re.findall(r"^  \| (.+?) \| (.+?) \|$", text(DOMAIN_REVIEWER), re.M))
+        self.assertEqual(rows.get("예산 안 → 넘음"), "Important")
+        self.assertEqual(rows.get("넘음 → 더 늘어남"), "Important")
+        self.assertEqual(rows.get("넘음 → 예산 안"), "지적하지 않는다")
+        self.assertTrue(rows.get("넘음 → 그대로이거나 줄어듦", "").startswith("Minor"))
+
     def test_definition_review_receives_the_previous_version(self):
         # 심각도는 바꾸기 전과 견줘 정한다
         for path in (DOMAIN_SKILL, DOMAIN_REVIEWER, DISPATCH):
