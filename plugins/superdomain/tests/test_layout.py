@@ -23,6 +23,10 @@ ADR_SKILL = PLUGIN / "skills" / "adr" / "SKILL.md"
 ADR_TEMPLATE = PLUGIN / "skills" / "adr" / "adr-template.md"
 DECIDERS = {"사용자", "에이전트(승인받음)", "에이전트(확인 전)"}
 POINTER = re.compile(r"^\s*- (도메인 정의|결정 기록): docs/superdomain/.*$", re.M)
+HEADING = re.compile(r"^#+ (.+?)(?: `(?:필수|지향)`)?$", re.M)
+ITEM_REFERENCE = re.compile(r"「([^」\n]+)」")
+# 리뷰어 출력 형식의 자리표시와 도메인 가이드의 판단 이름 — 항목을 가리키는 것이 아니다
+NOT_HEADINGS = {"컨벤션 항목", "너무 작다"}
 
 
 def text(path):
@@ -168,6 +172,14 @@ class Package(unittest.TestCase):
                     continue
                 with self.subTest(path=path.relative_to(PLUGIN), link=target):
                     self.assertTrue((path.parent / target.split("#")[0]).exists())
+
+    def test_items_named_in_documents_exist(self):
+        documents = [*(PLUGIN / "skills").glob("**/*.md"), *AGENTS]
+        headings = {name for path in documents for name in HEADING.findall(text(path))}
+        for path in documents:
+            for name in sorted(set(ITEM_REFERENCE.findall(text(path))) - NOT_HEADINGS):
+                with self.subTest(path=path.relative_to(PLUGIN), item=name):
+                    self.assertIn(name, headings)
 
     def test_skills_have_codex_display_metadata(self):
         for path in SKILLS:
