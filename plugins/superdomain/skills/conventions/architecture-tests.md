@@ -15,7 +15,7 @@ Modulith의 기본 감지는 애플리케이션 루트 패키지의 직속 하�
 도메인 × 역할로 나눈 구조(영속은 `infrastructure.db.{도메인}`, 외부 클라이언트는 `client.{외부}`처럼 역할 패키지 아래에 도메인을 둔다)에서는 이 전제가 맞지 않는다. `infrastructure`·`client`가 모듈이 되고 도메인 사이 참조가 모두 그 모듈을 거치므로 위반이 수백 건 나온다. 이때는 감지 전략을 직접 구현한다.
 
 - 모듈은 도메인 최상위 패키지로 정하고, 역할 패키지는 모듈에서 뺀다.
-- 다른 도메인이 써도 되는 패키지(공개 인터페이스)는 `detectNamedInterfaces`에서 관례 패키지 이름으로 정한다. 운영 코드에 `@ApplicationModule`·`@NamedInterface` 같은 애노테이션을 붙이지 않는다.
+- 다른 도메인이 써도 되는 패키지(공개 인터페이스)는 `detectNamedInterfaces`에서 관례 패키지 이름으로 정한다(예시는 `domain`과 `application`이다. `implement`는 공개하지 않는다). 운영 코드에 `@ApplicationModule`·`@NamedInterface` 같은 애노테이션을 붙이지 않는다.
 - 전략 클래스와 등록(`spring.modulith.detection-strategy`)은 테스트 소스·테스트 리소스에 둔다. 검증용 구성이라 운영 코드에 둘 이유가 없다.
 - 등록은 테스트 리소스의 `config/application.properties`에 둔다. 테스트 리소스 루트에 `application.properties`를 두면 같은 이름의 운영 설정을 가린다.
 - 모듈에서 뺀 역할 패키지는 어느 모듈에도 속하지 않는다. 그 안의 도메인 사이 의존(예: `infrastructure.db.order`가 payment를 참조)은 이 검사가 보지 않으므로 리뷰가 본다.
@@ -153,9 +153,9 @@ Modulith의 이벤트 저장소(event publication registry)는 이벤트를 발�
 
 ## 도메인 안·소스 수준: Konsist·ArchUnit
 
-Modulith가 도메인 사이를 맡으므로, 여기에는 도메인 안의 계층·JPA 위치·외부 연동 경계와 소스 수준 규칙만 둔다. 도메인 사이 import 규칙을 Konsist·ArchUnit에 다시 두지 않는다. Konsist의 import 규칙은 다른 도메인의 `domain` 패키지 참조를 어디서든 허용하는 식이 되기 쉬워, 역방향 의존을 놓친다.
+Modulith가 도메인 사이를 맡으므로, 여기에는 도메인 안의 계층·Service 의존·JPA 위치·외부 연동 경계와 소스 수준 규칙만 둔다. 도메인 사이 import 규칙을 Konsist·ArchUnit에 다시 두지 않는다. Konsist의 import 규칙은 다른 도메인의 `domain` 패키지 참조를 어디서든 허용하는 식이 되기 쉬워, 역방향 의존을 놓친다.
 
-Kotlin(Konsist): 소스 수준에서 domain 패키지가 JPA를 import하지 않는지 본다.
+Kotlin(Konsist): 소스 수준에서 domain 패키지가 JPA를 import하지 않는지, Service가 다른 Service를 주입받지 않는지(「Service끼리 부르지 않는다」) 본다. Service는 이름으로 찾으므로 `ExecutorService`처럼 이름만 같은 타입을 주입받으면 규칙에서 뺀다.
 
 ```kotlin
 class LayerKonsistTest {
@@ -167,10 +167,21 @@ class LayerKonsistTest {
             .withPackage("..domain..")
             .assertFalse { it.hasImport { import -> import.hasNameStartingWith("jakarta.persistence") } }
     }
+
+    @Test
+    fun `Service는 다른 Service를 주입받지 않는다`() {
+        Konsist.scopeFromProduction()
+            .classes()
+            .withPackage("..application..")
+            .withNameEndingWith("Service")
+            .assertFalse { service ->
+                service.primaryConstructor?.parameters.orEmpty().any { it.type.name.endsWith("Service") }
+            }
+    }
 }
 ```
 
-Java(ArchUnit): 계층 방향과 JPA 위치를 바이트코드 수준에서 본다. infrastructure는 계층 밖에 두므로 `consideringOnlyDependenciesInLayers()`를 쓴다.
+Java(ArchUnit): 계층 방향, Service 의존, JPA 위치를 바이트코드 수준에서 본다. infrastructure는 이 검사의 계층에 넣지 않으므로 `consideringOnlyDependenciesInLayers()`를 쓴다. Application을 Implement에도 여는 것은 `implement`가 다른 도메인의 Service를 부르기 때문이다. 그래서 `implement`가 같은 도메인의 Service를 부르는 것은 이 규칙이 잡지 못하고 리뷰가 본다.
 
 ```java
 @AnalyzeClasses(packages = "com.acme", importOptions = ImportOption.DoNotIncludeTests.class)
@@ -181,10 +192,19 @@ class LayerArchitectureTest {
         .consideringOnlyDependenciesInLayers()
         .layer("Presentation").definedBy("..presentation..")
         .layer("Application").definedBy("..application..")
+        .layer("Implement").definedBy("..implement..")
         .layer("Domain").definedBy("..domain..")
         .whereLayer("Presentation").mayNotBeAccessedByAnyLayer()
-        .whereLayer("Application").mayOnlyBeAccessedByLayers("Presentation")
-        .whereLayer("Domain").mayOnlyBeAccessedByLayers("Application", "Presentation");
+        .whereLayer("Application").mayOnlyBeAccessedByLayers("Presentation", "Implement")
+        .whereLayer("Implement").mayOnlyBeAccessedByLayers("Application")
+        .whereLayer("Domain").mayOnlyBeAccessedByLayers("Presentation", "Application", "Implement");
+
+    // simpleNameEndingWith는 JavaClass.Predicates에 있다
+    @ArchTest
+    static final ArchRule servicesDoNotInjectServices = noFields()
+        .that().areDeclaredInClassesThat().resideInAPackage("..application..")
+        .and().areDeclaredInClassesThat().haveSimpleNameEndingWith("Service")
+        .should().haveRawType(simpleNameEndingWith("Service"));
 
     @ArchTest
     static final ArchRule domainDoesNotUseJpa = noClasses()
