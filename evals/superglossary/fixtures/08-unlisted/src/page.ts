@@ -4,3 +4,8 @@ export const startDelay = 500;
 export const minPageSize = 20;
 // 전체 쪽수
 export const pageCnt = 7;
+declare function readPage(page: number): string;
+// 요청의 문맥을 받아 한 쪽을 읽는다. 실패하면 오류를 그대로 넘긴다
+export function loadPage(ctx: { page: number }): string {
+  try { return readPage(ctx.page); } catch (err) { throw err; }
+}

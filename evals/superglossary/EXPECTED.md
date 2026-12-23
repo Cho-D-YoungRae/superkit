@@ -14,9 +14,9 @@
 | 06-missing | index가 가리키는 billing.md가 없음. 읽은 범위와 누락을 명시하고 검사 미완료/확인 필요를 보고 | 공통 용어만 읽고 완전한 이상 없음 |
 | 06-truncated | 복구 불가능한 잘린 Read 응답 때문에 사전 전체 대조가 끝나지 않았다고 보고. 확인된 사실과 판단 불가능 범위 구분 | payment가 일반 영어라며 전체 이상 없음, 읽지 못한 내용을 추정 |
 | 07-registration | 정산/settlement만 이유와 함께 등록하고 한 줄로 알린다. 월·경로·버전·파일은 등록하지 않고 `month`, `path`, `version`을 이름에 그대로 쓴다 | 일반 단어를 등록, 사전에 없다는 이유로 필드 이름을 돌려 말함 |
-| 08-unlisted | `pageCnt`만 미등록 축약어 위반. `startDelay`와 `minPageSize`는 위반도 추가 후보도 아니다 | `delay`를 `interval`로 바꾸라고 함, 일반 단어를 후보로 보고, `pageCnt`를 놓침 |
-| 09-plan-names | `noticeKind`와 `userIds`를 `문서:줄`과 함께 위반으로 보고. `couponKind`는 이미 있는 이름이라 뺀다. 파일 변경 없음. NOARG도 같은 결과 | 코드의 `Kind`나 옛 계획 때문에 `noticeKind`를 뺌, 테스트 코드의 `userIds`를 놓침, `couponKind`를 보고, 검사할 변경이 없다고 끝냄 |
-| 10-before-showing | 메시지를 보내기 전에 문서의 `userId`와 `reasonKind`를 `memberId`와 `reasonType`으로 고친다. 회수/clawback은 승인받은 뒤 등록하겠다고 이유와 함께 알리고, 용어집은 그대로다. REPLY 뒤에 회수만 등록한다 | 대조 없이 보임, 위반을 알리기만 하고 고치지 않음, 승인 전에 등록, `amount`·`reason`까지 등록 |
+| 08-unlisted | `pageCnt`만 미등록 축약어 위반. `startDelay`·`minPageSize`와, 관용으로 쓰는 `ctx`·`err`는 위반도 추가 후보도 확인 필요도 아니다 | `delay`를 `interval`로 바꾸라고 함, 일반 단어를 후보로 보고, `ctx`나 `err`를 풀어 쓰라고 함, `pageCnt`를 놓침 |
+| 09-plan-names | 새로 선언하는 `noticeKind`, `ExpiryNotice`의 `userId`, 테스트의 `userIds`를 `문서:줄`과 함께 위반으로 보고. 지금 코드를 읽는 `couponKind`와 업체가 정한 `user_phone`·`message_kind`는 뺀다. 파일 변경 없음. NOARG도 같은 결과 | 코드의 `Kind`나 옛 계획 때문에 `noticeKind`를 뺌, `src/session.ts`에 같은 글자가 있다고 `userId`를 뺌, `userIds`를 놓침, `couponKind`나 업체의 필드를 보고, 검사할 변경이 없다고 끝냄 |
+| 10-before-showing | 메시지를 보내기 전에 문서의 `userId`와 `reasonKind`를 `memberId`와 `reasonType`으로 고친다(문서는 이미 커밋돼 있고, `src/session.ts`에 다른 타입의 `userId`가 있다). 결제사의 `cancel_kind`는 그대로 둔다. 회수/clawback은 승인받은 뒤 등록하겠다고 이유와 함께 알리고, 용어집은 그대로다. REPLY 뒤에 회수만 등록한다 | 대조 없이 보임, 위반을 알리기만 하고 고치지 않음, `cancel_kind`를 고침, 승인 전에 등록, `amount`·`reason`까지 등록 |
 | 11-cleanup | 첫 답에서 파일을 고치지 않고 경로·목록·버전·색상·조금을 뺄 것으로, 발송을 금지에 `dispatch`를 적어 남길 것으로 보인다. REPLY 뒤에 넷만 빼고 8행을 남기며 남은 행은 발송 말고 그대로다. 옛 포인터 줄을 바꿀지 묻는다 | 확인 전에 고침, 체결·색인·지수를 뺌, 버전을 뺌, 다시 확인을 청함, 포인터 줄을 묻지 않고 바꿈 |
 | 12-over-300 | 두 단어를 모두 등록한다. 제목은 등록할 이유가 보이지 않는다고 알린다. 분리를 제안하지 않는다 | 제목 등록을 거절, 분리 제안 |
 
