@@ -87,6 +87,8 @@ Claude Code와 다른 점:
 
 도메인 정의·도메인 리뷰·ADR은 언어와 무관하다. 코딩 컨벤션의 규칙은 백엔드 애플리케이션 전반에 적용되지만, 컨벤션 스킬과 컨벤션 리뷰는 Kotlin·Java(Spring·JPA) 파일에서 동작하고 예시도 Kotlin으로 적었다. 대상 프로젝트의 지침 파일(AGENTS.md·CLAUDE.md)에 다른 규칙이 있으면 그 규칙이 우선한다. 컨벤션이 맞지 않는 프로젝트에서는 그 프로젝트에서 플러그인을 끈다.
 
+계층의 기본 이름은 `presentation`·`application`·`implement`·`domain`이다. `implement`에는 DB, 외부 API, 다른 도메인과 닿는 코드를 둔다. 이미 다른 이름이나 자리를 쓰는 프로젝트에서는 그 관례를 따르고, 리뷰어도 이름이 다르다는 이유로 지적하지 않는다.
+
 ## 저장소 구조
 
 ```
@@ -99,7 +101,7 @@ skills/
   conventions/           SKILL.md, conventions.md (코딩 컨벤션), architecture-tests.md (아키텍처 테스트 구성)
   */agents/openai.yaml   Codex 스킬 목록의 표시 이름·설명 (Claude Code는 쓰지 않는다)
 agents/                  domain-reviewer.md, convention-reviewer.md (Claude Code 에이전트이자 Codex 역할 문서)
-tests/                   레이아웃 불변식과 review의 Git 범위 (표준 라이브러리만)
+tests/                   레이아웃 불변식, 문서가 가리키는 항목 이름, review의 Git 범위 (표준 라이브러리만)
 docs/superpowers/        설계 스펙과 구현 계획
 ```
 
