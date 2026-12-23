@@ -21,6 +21,9 @@ CLAUDE_PLACEHOLDER = re.compile(r"\$\{CLAUDE_[A-Z_]+\}|\$ARGUMENTS")
 SUBSTITUTABLE = re.compile(r"\$[\w{]")
 ADR_SKILL = PLUGIN / "skills" / "adr" / "SKILL.md"
 ADR_TEMPLATE = PLUGIN / "skills" / "adr" / "adr-template.md"
+DOMAIN_GUIDE = PLUGIN / "skills" / "domain" / "domain-guide.md"
+DOMAIN_SKILL = PLUGIN / "skills" / "domain" / "SKILL.md"
+DOMAIN_REVIEWER = PLUGIN / "agents" / "domain-reviewer.md"
 DECIDERS = {"사용자", "에이전트(승인받음)", "에이전트(확인 전)"}
 POINTER = re.compile(r"^\s*- (도메인 정의|결정 기록): docs/superdomain/.*$", re.M)
 HEADING = re.compile(r"^#+ (.+?)(?: `(?:필수|지향)`)?$", re.M)
@@ -162,6 +165,30 @@ class DecisionRecords(unittest.TestCase):
         self.assertTrue(used, "템플릿의 예시에 정한 사람 줄이 없다")
         self.assertLessEqual(used, DECIDERS)
         self.assertIn("`에이전트(확인 전)`", text(ADR_SKILL))
+
+
+class DomainBudget(unittest.TestCase):
+    AMOUNT = re.compile(r"\d[\d,]*자")
+
+    def test_budget_numbers_live_only_in_the_guide(self):
+        # 숫자가 두 곳에 있으면 한쪽만 고쳐진다
+        budget = text(DOMAIN_GUIDE).partition("### 분량\n")[2].partition("\n### ")[0]
+        self.assertEqual(set(self.AMOUNT.findall(budget)), {"120자", "150자", "300자", "500자", "1,000자"})
+        for path in (DOMAIN_SKILL, DOMAIN_REVIEWER, DISPATCH):
+            with self.subTest(path=path.relative_to(PLUGIN)):
+                self.assertEqual(self.AMOUNT.findall(text(path)), [], "예산 숫자는 가이드에만 둔다")
+
+    def test_skill_and_reviewer_point_to_the_budget(self):
+        for path in (DOMAIN_SKILL, DOMAIN_REVIEWER):
+            for name in ("「분량」", "「넘을 때 줄이는 순서」"):
+                with self.subTest(path=path.relative_to(PLUGIN), item=name):
+                    self.assertIn(name, text(path))
+
+    def test_definition_review_receives_the_previous_version(self):
+        # 심각도는 바꾸기 전과 견줘 정한다
+        for path in (DOMAIN_SKILL, DOMAIN_REVIEWER, DISPATCH):
+            with self.subTest(path=path.relative_to(PLUGIN)):
+                self.assertIn("바꾸기 전:", text(path))
 
 
 class Package(unittest.TestCase):
