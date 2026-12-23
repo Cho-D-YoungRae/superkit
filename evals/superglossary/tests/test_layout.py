@@ -39,6 +39,13 @@ def frontmatter(path):
     return dict(line.split(": ", 1) for line in match.group(1).splitlines() if ": " in line)
 
 
+def default_terms():
+    """용어집을 새로 만들 때 들어가는 행들. 칸 순서는 한글·영문·축약·금지·설명이다."""
+    template = re.search(r"### 분리 전.*?```markdown\n(.*?)```", text(GUIDE), re.S).group(1)
+    rows = [line for line in template.splitlines() if line.startswith("| ")][2:]
+    return [[cell.strip() for cell in row.strip("|").split("|")] for row in rows]
+
+
 class RuntimeNote(unittest.TestCase):
     def test_files_with_claude_placeholders_carry_runtime_note(self):
         for path in [*SKILLS, *AGENTS]:
@@ -107,6 +114,22 @@ class ProjectOutput(unittest.TestCase):
     def test_existing_pointers_are_matched_by_glossary_path(self):
         # 옛 호출 표기(/superglossary:·$superglossary:)의 포인터가 있는 프로젝트에 줄을 또 넣지 않는다
         self.assertIn("같은 용어집을 가리키는", text(GLOSSARY_SKILL))
+
+    def test_pointer_names_both_skills(self):
+        # 스킬은 저절로 불리지 않는다 — 문서를 보이기 전의 대조와 용어 추가를 이 줄이 알려 준다
+        pointer = POINTER.search(text(GLOSSARY_SKILL)).group(0)
+        self.assertEqual(set(re.findall(r"superglossary의 (\w+) 스킬", pointer)),
+                         {path.parent.name for path in SKILLS})
+
+    def test_default_terms_show_a_registration_reason(self):
+        for korean, _, short, banned, _ in default_terms():
+            with self.subTest(term=korean):
+                self.assertTrue(short or banned, "기본 용어도 등록할 이유가 행에 보여야 한다")
+
+    def test_default_terms_are_listed_the_same_everywhere(self):
+        names = "·".join(row[0] for row in default_terms())
+        self.assertIn(f"기본 용어({names})", text(GUIDE))
+        self.assertIn(f"기본 용어: {names})", text(README))
 
 
 class Package(unittest.TestCase):

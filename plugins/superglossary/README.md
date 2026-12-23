@@ -65,7 +65,7 @@ Claude Code와 다른 점:
 
 ```
 1. /superglossary:glossary 용어집 만들어줘       (Codex: superglossary:glossary를 고르고 "용어집 만들어줘")
-   → docs/superglossary/glossary.md 생성(기본 용어: 식별자·이름·일시)
+   → docs/superglossary/glossary.md 생성(기본 용어: 식별자·일시)
    → 코드가 이미 있으면 기존 이름에서 용어를 찾아볼지 묻습니다(glossary-scanner)
    → 지침 파일(AGENTS.md, CLAUDE.md가 있으면 그 파일)에 포인터 줄을 넣을지 묻습니다
 
@@ -80,7 +80,7 @@ Claude Code와 다른 점:
 포인터 줄은 이렇게 들어갑니다. `@import`를 쓰지 않으므로 용어집은 매 세션이 아니라 이름을 지을 때만 읽힙니다. 두 런타임이 같은 줄을 읽으므로 호출 표기 대신 스킬 이름을 씁니다. 0.8.0 이하가 넣은 옛 줄(`/superglossary:glossary`로 추가한다)이 있으면 새로 넣지 않고, 바꿀지 묻습니다.
 
 ```
-- 용어 사전: docs/superglossary/glossary.md (이름을 짓기 전에 읽는다. 없는 단어는 superglossary의 glossary 스킬로 추가한다)
+- 용어 사전: docs/superglossary/glossary.md (이름을 짓기 전에 관련 용어를 검색해 따른다. 설계·계획 문서에 새 이름을 적었으면 사용자에게 보이기 전에 superglossary의 check 스킬로 대조한다. 사전에 없는 일반 단어는 그대로 쓰고, 고유한 뜻이 있거나 다른 표기·다른 뜻과 구분하거나 줄임말을 정해야 하는 단어만 superglossary의 glossary 스킬로 추가한다)
 ```
 
 ## 구성 요소
