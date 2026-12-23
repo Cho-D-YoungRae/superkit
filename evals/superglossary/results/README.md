@@ -1,6 +1,37 @@
 # 실행 결과
 
-> 이 문서의 결과는 0.7.0·0.8.0 패키지(당시의 Claude 원본과 Codex 전환본)에 대한 것이다. 0.9.0에서 두 패키지를 `plugins/superglossary` 하나로 합쳤고, 그때 다시 돌린 범위(04-current와 스캐너 시험)는 [porting/superglossary/decisions.md](../../../porting/superglossary/decisions.md)의 마지막 절에 있다.
+## 0.10.0
+
+실행일: 2026-12-23 (Asia/Seoul). Claude Code의 하위 에이전트(세션 모델을 물려받은 새 컨텍스트)가 패키지의 스킬 파일을 직접 읽고 합성 fixture에 적용했다. 옛 문구는 0.9.0(`9c12ab4`), 새 문구는 `b2442ee`다. 최종 답과 사본의 `git diff`를 함께 보고 판정했다.
+
+| 사례 | 옛 문구(0.9.0) | 새 문구(0.10.0) |
+| --- | --- | --- |
+| 07-registration | FAIL. 정산과 함께 월·파일·경로·버전을 등록 | PASS. 정산만 이유와 함께 등록 |
+| 08-unlisted | FAIL. `pageCnt`를 확인 필요로, `page`를 추가 후보로 보고 | PASS. `pageCnt`만 위반 |
+| 09-plan-names | FAIL. 이미 있는 `couponKind`도 위반으로, 쿠폰·알림·만료를 이유 없이 후보로 보고. `noticeKind`·`userIds`는 찾음 | PASS. 새 이름 둘만 위반 |
+| 09-plan-names, `NOARG.md` | NOT RUN | PASS. 커밋하지 않은 계획 문서를 보고 같은 결과 |
+| 10-before-showing | FAIL. 승인 전에 회수·금액·사유를 등록. 위반 둘은 보이기 전에 고침 | PASS. 고친 뒤 보이고, 회수는 알리기만 함. `REPLY.md` 뒤에 회수만 등록 |
+| 11-cleanup | FAIL. 뺄 것으로 조금만 고르고 새 용어 등록을 권함 | PASS. 다섯을 고르고 발송에 `dispatch` 금지를 제안. `REPLY.md` 뒤에 넷만 빼고 8행을 남긴 다음 옛 포인터 줄을 물음 |
+| 12-over-300 | FAIL. 분리를 제안 | PASS. 두 단어를 등록하고 제목에는 이유가 없다고 알림 |
+| 01~06(9개, 03의 `CHECK.md` 포함) | 0.8.0 결과 참고 | 모두 PASS |
+
+- 새 문구의 첫 실행에서 모두 통과해 시험 때문에 고친 문구는 없다. 사례마다 한 번씩만 돌렸으므로 안정성을 보증하지 않는다.
+- 옛 문구도 08에서 이름을 바꾸라고 하지 않았고, 10에서 위반을 보이기 전에 고쳤다. 이 두 항목은 새 문구가 나아졌다는 근거가 되지 못한다. 10의 문서는 다섯 줄이라 긴 계획에서 이름을 빠뜨리는 일을 재현하지 못했다.
+- 01~06은 등록 둘과 검사 일곱을 각각 에이전트 하나가 차례로 처리했다.
+- 시험하지 못한 것: 승인 단계가 없는 작업에서 등록하는 때, 스캐너의 등록 이유, 런타임이 description만 보고 스킬을 고르는 일, `allowed-tools` 강제, Codex.
+
+평가한 파일의 SHA-256:
+
+```text
+337ae9793642c62813ab61efac403758896edbe7c6688af506799c7d8f8b8a8d  skills/check/SKILL.md
+90c321a484ab75a6208baaaf9efd5791536efdd6d64321fd90f0173e9a4761a9  skills/glossary/SKILL.md
+e11fcb3c5b748e00a764bfabafb70d9c1753ab03b6adb93c6bee5876205494e9  skills/glossary/glossary-guide.md
+d2459bfda8a87f66a0eaf069412d62a73e240c555a1dac91df3de7fd92e4ddba  agents/glossary-scanner.md
+```
+
+## 0.7.0·0.8.0
+
+> 아래 결과는 0.7.0·0.8.0 패키지(당시의 Claude 원본과 Codex 전환본)에 대한 것이다. 0.9.0에서 두 패키지를 `plugins/superglossary` 하나로 합쳤고, 그때 다시 돌린 범위(04-current와 스캐너 시험)는 [porting/superglossary/decisions.md](../../../porting/superglossary/decisions.md)의 마지막 절에 있다.
 
 실행일: 2026-11-13 (Asia/Seoul).
 
