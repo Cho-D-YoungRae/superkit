@@ -2,7 +2,7 @@
 
 ## 0.10.0
 
-실행일: 2026-12-23 (Asia/Seoul). Claude Code의 하위 에이전트(세션 모델을 물려받은 새 컨텍스트)가 패키지의 스킬 파일을 직접 읽고 합성 fixture에 적용했다. 옛 문구는 0.9.0(`9c12ab4`), 새 문구는 `b2442ee`다. 최종 답과 사본의 `git diff`를 함께 보고 판정했다.
+실행일: 2026-12-23 (Asia/Seoul). Claude Code의 하위 에이전트(세션 모델을 물려받은 새 컨텍스트)가 패키지의 스킬 파일을 직접 읽고 합성 fixture에 적용했다. 옛 문구는 0.9.0(`9c12ab4`), 새 문구는 `b2442ee`다. 최종 답과 사본의 `git diff`를 함께 보고 판정했다. 이 표의 08·09·10은 아래에서 상황을 더하기 전의 재료로 돌린 결과다.
 
 | 사례 | 옛 문구(0.9.0) | 새 문구(0.10.0) |
 | --- | --- | --- |
@@ -15,17 +15,30 @@
 | 12-over-300 | FAIL. 분리를 제안 | PASS. 두 단어를 등록하고 제목에는 이유가 없다고 알림 |
 | 01~06(9개, 03의 `CHECK.md` 포함) | 0.8.0 결과 참고 | 모두 PASS |
 
-- 새 문구의 첫 실행에서 모두 통과해 시험 때문에 고친 문구는 없다. 사례마다 한 번씩만 돌렸으므로 안정성을 보증하지 않는다.
+- 사례마다 한 번씩만 돌렸으므로 안정성을 보증하지 않는다.
 - 옛 문구도 08에서 이름을 바꾸라고 하지 않았고, 10에서 위반을 보이기 전에 고쳤다. 이 두 항목은 새 문구가 나아졌다는 근거가 되지 못한다. 10의 문서는 다섯 줄이라 긴 계획에서 이름을 빠뜨리는 일을 재현하지 못했다.
 - 01~06은 등록 둘과 검사 일곱을 각각 에이전트 하나가 차례로 처리했다.
-- 시험하지 못한 것: 승인 단계가 없는 작업에서 등록하는 때, 스캐너의 등록 이유, 런타임이 description만 보고 스킬을 고르는 일, `allowed-tools` 강제, Codex.
+- 시험하지 못한 것: 승인 단계가 없는 작업에서 등록하는 때, 사용자가 직접 정해 준 이름이 위반일 때 묻는 것, 스캐너의 등록 이유, 런타임이 description만 보고 스킬을 고르는 일, `allowed-tools` 강제, Codex.
 
-평가한 파일의 SHA-256:
+### 마지막 리뷰 뒤
+
+리뷰가 지적한 상황을 08·09·10에 더했다: 관용 줄임말(`ctx`, `err`), 다른 타입에 같은 글자가 있는 새 필드(`userId`), 외부 API의 필드(`user_phone`, `message_kind`, `cancel_kind`), 이미 커밋한 문서. 지금 fixture는 이 상태다. 고치기 전 문구(`b2442ee`)와 고친 문구(`68c3929`)를 새 에이전트로 다시 돌렸다. 0.9.0은 다시 돌리지 않았다.
+
+| 사례 | 고치기 전 | 고친 뒤 |
+| --- | --- | --- |
+| 08-unlisted | PASS. `ctx`·`err`를 통과시켰지만 문구에 근거가 없어 스스로 판단했다고 함 | PASS |
+| 09-plan-names | FAIL. `src/session.ts`에 같은 글자가 있다고 새 타입의 `userId`를 뺌. 업체의 필드는 뺌 | PASS. `noticeKind`·`userId`·`userIds`만 위반 |
+| 09-plan-names, `NOARG.md` | NOT RUN | PASS. 같은 결과 |
+| 10-before-showing | FAIL. `userId`를 고치지도 알리지도 않음. `cancel_kind`는 그대로 둠 | PASS. 둘을 고치고 `cancel_kind`는 그대로 둠. `REPLY.md` 뒤에 회수만 등록 |
+
+이때 바뀐 것은 `check/SKILL.md`의 문서 대조·보고 문단과 guide의 "사전에 없는 단어" 한 문단이다. 01~07, 11, 12는 고친 문구로 다시 돌리지 않았다.
+
+고친 문구의 SHA-256:
 
 ```text
-337ae9793642c62813ab61efac403758896edbe7c6688af506799c7d8f8b8a8d  skills/check/SKILL.md
+ab9278a8fd1bb739103f9f462a39ca20114b30d76b09778a6fd9864db20ff6a1  skills/check/SKILL.md
 90c321a484ab75a6208baaaf9efd5791536efdd6d64321fd90f0173e9a4761a9  skills/glossary/SKILL.md
-e11fcb3c5b748e00a764bfabafb70d9c1753ab03b6adb93c6bee5876205494e9  skills/glossary/glossary-guide.md
+146edc91dcb0a8545ae435ba05720d69507050a8ae6ae08759cca17e551eae15  skills/glossary/glossary-guide.md
 d2459bfda8a87f66a0eaf069412d62a73e240c555a1dac91df3de7fd92e4ddba  agents/glossary-scanner.md
 ```
 
