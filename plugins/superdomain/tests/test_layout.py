@@ -198,6 +198,25 @@ class DomainBudget(unittest.TestCase):
                 self.assertIn("바꾸기 전:", text(path))
 
 
+class DesignCheck(unittest.TestCase):
+    CHANGES = "도메인 정의에서 바뀌는 것"
+
+    def section(self, path, name):
+        return text(path).partition(f"\n## {name}\n")[2].partition("\n## ")[0]
+
+    def test_domain_pointer_line_asks_for_the_check_before_approval(self):
+        line = next(m.group(0) for m in POINTER.finditer(text(DOMAIN_SKILL)) if m.group(1) == "도메인 정의")
+        self.assertIn("설계 문서의 승인을 청하기 전에 superdomain의 domain 스킬로 대조", line)
+
+    def test_adr_proposal_points_to_the_check(self):
+        self.assertIn("「설계와 대조하기」", self.section(ADR_SKILL, "1. 모드"))
+
+    def test_the_check_and_the_edit_share_the_table_name(self):
+        # 설계할 때 쓴 표를 고칠 때 찾는다. 이름이 갈리면 승인받은 것을 다시 묻는다
+        self.assertIn(f"\n## {self.CHANGES}\n", text(DOMAIN_SKILL))
+        self.assertIn(f"「{self.CHANGES}」", self.section(DOMAIN_SKILL, "수정 모드"))
+
+
 class Package(unittest.TestCase):
     def test_relative_links_resolve(self):
         for path in [*SKILLS, *AGENTS, DISPATCH]:
